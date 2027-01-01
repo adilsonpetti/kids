@@ -1,42 +1,23 @@
-name: Build Protege Kids iOS
+name: ProtegeKids
 
-on:
-  workflow_dispatch:
-  push:
-    paths:
-      - "ios_kids/**"
-      - ".github/workflows/build-ios.yml"
+options:
+  bundleIdPrefix: br.com.protegekids
 
-jobs:
-  build-ios:
-    runs-on: macos-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+targets:
+  ProtegeKids:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: .
+        excludes:
+          - project.yml
+          - README.md
+          - Info.plist
+    info:
+      path: Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: br.com.protegekids.ios
+        CODE_SIGNING_ALLOWED: "NO"
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Generate Xcode Project
-        working-directory: ios_kids
-        run: xcodegen generate
-
-      - name: Build iOS App (unsigned)
-        working-directory: ios_kids
-        run: |
-          xcodebuild \
-            -project ProtegeKids.xcodeproj \
-            -scheme ProtegeKids \
-            -sdk iphoneos \
-            -configuration Release \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO \
-            build \
-            CONFIGURATION_BUILD_DIR=build
-
-      - name: Upload ProtegeKids.app
-        uses: actions/upload-artifact@v4
-        with:
-          name: ProtegeKids-iOS-app
-          path: ios_kids/build/ProtegeKids.app
