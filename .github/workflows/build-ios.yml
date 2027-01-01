@@ -35,8 +35,15 @@ jobs:
             build \
             CONFIGURATION_BUILD_DIR=build
 
-      - name: Upload ProtegeKids.app
+      - name: Package ProtegeKids.ipa (for Sideloadly / AltStore)
+        working-directory: ios_kids/build
+        run: |
+          mkdir -p Payload
+          cp -r ProtegeKids.app Payload/
+          zip -r ProtegeKids.ipa Payload
+
+      - name: Upload ProtegeKids.ipa
         uses: actions/upload-artifact@v4
         with:
-          name: ProtegeKids-iOS-app
-          path: ios_kids/build/ProtegeKids.app
+          name: ProtegeKids-iOS-ipa
+          path: ios_kids/build/ProtegeKids.ipa
